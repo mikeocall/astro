@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Astro</title>
+  <meta name="description" content="Astro — clear skies, quiet nights, and the long look upward." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Newsreader:ital,opsz,wght@0,12..72,400;0,12..72,500;1,12..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0c1c28;
+      --deep: #143447;
+      --sea: #1f5a6e;
+      --mist: #c8dde6;
+      --flare: #e8b86d;
+      --paper: #f3f0e8;
+      --mute: rgba(243, 240, 232, 0.72);
+      --font-display: "Bricolage Grotesque", Georgia, serif;
+      --font-body: "Newsreader", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--paper);
+      font-family: var(--font-body);
+      background: var(--ink);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* —— Atmosphere —— */
+    .sky {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      align-items: end;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 55% at 70% 18%, rgba(232, 184, 109, 0.32), transparent 55%),
+        radial-gradient(ellipse 80% 40% at 50% 78%, rgba(212, 180, 138, 0.45), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 18% 30%, rgba(31, 90, 110, 0.55), transparent 60%),
+        linear-gradient(180deg, #07141d 0%, #0f2a3a 34%, #1a4a5c 58%, #3a7a72 78%, #c9a87a 100%);
+    }
+
+    .sky::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.9), transparent),
+        radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 44% 12%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(1px 1px at 61% 28%, rgba(255, 255, 255, 0.65), transparent),
+        radial-gradient(2px 2px at 78% 16%, rgba(255, 255, 255, 0.95), transparent),
+        radial-gradient(1px 1px at 88% 38%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1.5px 1.5px at 35% 55%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1px 1px at 52% 48%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 70% 52%, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 92% 58%, rgba(255, 255, 255, 0.55), transparent);
+      animation: twinkle 7s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .horizon {
+      position: absolute;
+      inset: auto 0 0;
+      height: 38%;
+      z-index: 1;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(12, 28, 40, 0.35) 40%, rgba(12, 28, 40, 0.85) 100%),
+        radial-gradient(ellipse 120% 80% at 50% 100%, #0a1822 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .ridge {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      bottom: 0;
+      height: 22%;
+      z-index: 2;
+      background:
+        linear-gradient(175deg, transparent 30%, #0a1520 31%),
+        linear-gradient(185deg, transparent 42%, #0d1c28 43%);
+      clip-path: polygon(
+        0% 70%, 8% 62%, 16% 68%, 24% 48%, 34% 58%, 42% 40%,
+        52% 52%, 62% 34%, 72% 48%, 80% 42%, 88% 55%, 100% 38%,
+        100% 100%, 0% 100%
+      );
+      animation: rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* —— Nav —— */
+    .top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem clamp(1.25rem, 4vw, 3rem);
+      opacity: 0;
+      animation: fade-up 0.9s 0.15s ease both;
+    }
+
+    .top nav {
+      display: flex;
+      gap: 1.75rem;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--mute);
+    }
+
+    .top nav a:hover {
+      color: var(--paper);
+    }
+
+    /* —— Hero —— */
+    .hero {
+      position: relative;
+      z-index: 4;
+      width: min(920px, 100%);
+      padding: clamp(5rem, 14vh, 8rem) clamp(1.25rem, 4vw, 3rem) clamp(4rem, 10vh, 6.5rem);
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 16vw, 9.5rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      color: var(--paper);
+      text-shadow: 0 0.08em 0.4em rgba(7, 20, 29, 0.35);
+      opacity: 0;
+      animation: fade-up 1s 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .lede {
+      margin-top: 1.35rem;
+      max-width: 28ch;
+      font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--mist);
+      opacity: 0;
+      animation: fade-up 1s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 2rem;
+      padding: 0.9rem 1.35rem;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--flare);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease;
+      opacity: 0;
+      animation: fade-up 1s 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .cta:hover {
+      transform: translateY(-2px);
+      background: #f0c88a;
+    }
+
+    .cta svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      transition: transform 0.25s ease;
+    }
+
+    .cta:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* —— Below fold —— */
+    .observe {
+      padding: clamp(4rem, 10vh, 7rem) clamp(1.25rem, 4vw, 3rem);
+      background:
+        linear-gradient(180deg, #0a1520 0%, #102533 100%);
+      color: var(--mist);
+    }
+
+    .observe-inner {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .observe h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+      line-height: 1.1;
+    }
+
+    .observe p {
+      max-width: 42ch;
+      font-size: 1.2rem;
+      line-height: 1.55;
+      color: var(--mute);
+    }
+
+    footer {
+      padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 2rem;
+      background: #07141d;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      color: rgba(200, 221, 230, 0.45);
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(24px);
+        opacity: 0.4;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: 0.55;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top nav {
+        gap: 1.1rem;
+        font-size: 0.85rem;
+      }
+
+      .hero {
+        padding-bottom: 3.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .brand,
+      .lede,
+      .cta,
+      .top {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sky" id="top">
+    <div class="top">
+      <span aria-hidden="true"></span>
+      <nav aria-label="Primary">
+        <a href="#observe">Observe</a>
+        <a href="#top">Sky</a>
+      </nav>
+    </div>
+
+    <div class="horizon" aria-hidden="true"></div>
+    <div class="ridge" aria-hidden="true"></div>
+
+    <div class="hero">
+      <h1 class="brand">Astro</h1>
+      <p class="lede">Clear skies, quiet nights, and the long look upward.</p>
+      <a class="cta" href="#observe">
+        Begin observing
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="observe" id="observe">
+      <div class="observe-inner">
+        <h2>Watch the night settle.</h2>
+        <p>
+          Astro is a simple place to start — a landing for sky notes, quiet
+          sessions, and whatever you want to build next under the stars.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Astro · looking up</p>
+  </footer>
+</body>
+</html>
